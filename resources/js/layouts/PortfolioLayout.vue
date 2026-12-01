@@ -1,15 +1,22 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import PagePreloader from '../components/PagePreloader.vue';
 
 defineProps<{ dialogOpen: boolean }>();
 const loading = ref(true);
+const mounted = ref(false);
+
+onMounted(() => {
+    mounted.value = true;
+});
 </script>
 
 <template>
-    <PagePreloader v-if="loading" @ready="loading = false" />
-    <div class="app" :inert="loading || dialogOpen">
-        <slot />
+    <div class="contents">
+        <PagePreloader v-if="loading" @ready="loading = false" />
+        <div class="app" :inert="(mounted && loading) || dialogOpen">
+            <slot />
+        </div>
+        <slot name="dialog" />
     </div>
-    <slot name="dialog" />
 </template>

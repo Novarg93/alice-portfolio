@@ -522,6 +522,21 @@
         cursor: none !important;
     }
 }
+@media (scripting: none) {
+    .board .quick,
+    .board .obj {
+        display: none;
+    }
+
+    .board,
+    .board * {
+        cursor: revert !important;
+    }
+
+    .hero {
+        padding-bottom: 24px;
+    }
+}
 .btn {
     text-decoration: none;
     display: inline-flex;

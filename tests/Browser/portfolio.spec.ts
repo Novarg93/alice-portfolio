@@ -6,6 +6,60 @@ async function openPortfolio(page: Page, hash = '') {
     await expect(page.getByRole('progressbar')).toHaveCount(0);
 }
 
+test.describe('server-rendered portfolio', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('serves the portfolio and SEO metadata with JavaScript disabled', async ({ page }) => {
+        await page.goto('/');
+
+        await expect(page.locator('#app')).toHaveAttribute('data-server-rendered');
+        await expect(page.getByRole('heading', { name: 'Алиса Шевцова', level: 1 })).toBeVisible();
+        await expect(page.getByText('UI/UX Designer', { exact: true })).toBeVisible();
+        await expect(page.getByRole('link', { name: 'Связаться' })).toBeVisible();
+        await expect(page.getByRole('progressbar')).toBeHidden();
+        await expect(page).toHaveTitle('Алиса Шевцова — портфолио UI/UX-дизайнера');
+        await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /Портфолио веб-дизайнера/);
+        const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
+        expect(canonical).toMatch(/^https?:\/\/[^/]+\/$/);
+        await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', canonical!);
+        await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /portfolio-preview-v2\.jpg$/);
+        await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image');
+        const profile = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+        expect(profile).toMatchObject({
+            '@type': 'ProfilePage',
+            mainEntity: { '@type': 'Person', name: 'Алиса Шевцова' },
+        });
+    });
+});
+
+test('hydrates the server-rendered heading and opens a deep link without a mismatch', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('console', (message) => {
+        if (/hydrat|mismatch/i.test(message.text())) errors.push(message.text());
+    });
+    page.on('pageerror', (error) => errors.push(error.message));
+
+    let loadScripts!: () => void;
+    const scriptsReady = new Promise<void>((resolve) => {
+        loadScripts = resolve;
+    });
+    await page.route(
+        (url) => url.pathname === '/resources/js/app.ts' || /\/build\/assets\/app-[^/]+\.js$/.test(url.pathname),
+        async (route) => {
+            await scriptsReady;
+            await route.continue();
+        },
+    );
+    await page.goto('/#experience', { waitUntil: 'commit' });
+    const heading = page.locator('.hero-name');
+    const serverHeading = await heading.elementHandle().finally(loadScripts);
+
+    await expect(page.getByRole('dialog', { name: 'Опыт работы' })).toBeVisible();
+    await expect(page.getByRole('progressbar')).toHaveCount(0);
+    expect(await heading.evaluate((element, original) => element === original, serverHeading)).toBe(true);
+    expect(errors).toEqual([]);
+});
+
 const viewports = [
     { width: 1440, height: 900 },
     { width: 1280, height: 720 },
