@@ -54,7 +54,7 @@ onBeforeUnmount(() => window.clearTimeout(pendingScroll));
 <template>
     <div class="sheet">
         <h2>{{ project.label }}</h2>
-        <ProjectCover :src="project.cover" :alt="project.label" />
+        <ProjectCover :src="project.cover" :alt="project.label" :reel="project.reel" />
         <div class="pmeta">
             <a class="chip lnk" :href="project.link.url" target="_blank" rel="noopener">
                 <img

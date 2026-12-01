@@ -261,10 +261,22 @@
     -webkit-backdrop-filter: blur(0.083em);
     backdrop-filter: blur(0.083em);
 }
-.obj .art.folder.f-white,
+.obj .art.folder.f-white {
+    filter: drop-shadow(0 0.5625em 0.79em rgba(0, 0, 0, 0.4));
+}
 .obj:hover .art.folder.f-white,
 .obj.active .art.folder.f-white {
-    filter: drop-shadow(0 0.5625em 0.79em rgba(0, 0, 0, 0.4));
+    filter: drop-shadow(0 0 1.3em rgba(255, 255, 255, 0.3)) drop-shadow(0 0.5625em 0.79em rgba(0, 0, 0, 0.4));
+}
+.obj:has(.folder.f-white) .frame {
+    border-color: rgba(255, 255, 255, 0.85);
+}
+.obj:has(.folder.f-white) .frame i {
+    border-color: #fff;
+}
+.obj:has(.folder.f-white) .frame .dim {
+    background: #fff;
+    color: var(--canvas);
 }
 .folder.f-white .f-card.f-hero {
     aspect-ratio: auto;

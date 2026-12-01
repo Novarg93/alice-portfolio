@@ -7,14 +7,11 @@ const emit = defineEmits<{ open: [project: ProjectId] }>();
 </script>
 
 <template>
-    <div class="sheet">
-        <h2>Избранные проекты</h2>
+    <div class="sheet project-list">
         <div class="stack">
             <button v-for="id in projectIds" :key="id" type="button" class="row mini" @click="emit('open', id)">
                 <ProjectCover :src="projects[id].cover" alt="" />
-                <span class="t"
-                    >{{ projects[id].label }}<small>{{ projects[id].type }} · {{ projects[id].year }}</small></span
-                >
+                <span class="t">{{ projects[id].label }}</span>
                 <span class="k" aria-hidden="true">→</span>
             </button>
         </div>

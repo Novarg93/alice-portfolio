@@ -19,6 +19,18 @@
     gap: 24px;
     animation: in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+.sheet.project-list {
+    padding-top: 64px;
+}
+.project-list .row {
+    border-radius: 0;
+}
+.project-list .row:first-child {
+    border-top: 0;
+}
+.project-list .row:last-child {
+    border-bottom: 0;
+}
 @keyframes in {
     from {
         opacity: 0.001;
@@ -371,13 +383,6 @@ a.chip.lnk span {
     font-weight: 500;
     font-size: 16px;
 }
-.row .t small {
-    display: block;
-    font-weight: 400;
-    color: var(--muted);
-    font-size: 14px;
-    margin-top: 2px;
-}
 .row .k {
     font-family: var(--f-pixel);
     color: var(--muted);
@@ -557,7 +562,11 @@ a.chip.lnk span {
     display: block;
     background: #dfe0e2;
 }
-.cover.shot img {
+.cover.shot.reel {
+    background: #0b0d12;
+}
+.cover.shot img,
+.cover.shot video {
     display: block;
     width: 100%;
     height: 100%;
@@ -575,6 +584,9 @@ a.chip.lnk span {
     .sheet {
         padding: 20px;
         border-radius: 24px;
+    }
+    .sheet.project-list {
+        padding-top: 60px;
     }
     h1 {
         font-size: 28px;
@@ -857,7 +869,14 @@ a.chip.lnk span {
     display: flex;
     flex-direction: column;
     gap: 12px;
-    max-width: 40em;
+}
+@media (min-width: 761px) {
+    .abtx p:first-child::before {
+        content: '';
+        float: right;
+        width: 64px;
+        height: 28px;
+    }
 }
 .abtx p {
     margin: 0;

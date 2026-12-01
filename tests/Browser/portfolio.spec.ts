@@ -47,8 +47,12 @@ for (const viewport of viewports) {
         await burger.click();
         await page.getByRole('button', { name: 'Проекты', exact: true }).click();
         const modal = page.getByRole('dialog', { name: 'Проекты' });
-        await expect(modal.getByRole('heading', { name: 'Избранные проекты' })).toBeVisible();
-        await modal.getByRole('button', { name: /Фото-гид/ }).click();
+        await expect(modal.getByRole('heading')).toHaveCount(0);
+        for (const name of ['Фото-гид', 'Boosting Platform', 'MARÉ Seafood']) {
+            await expect(modal.getByRole('button', { name, exact: true })).toBeVisible();
+        }
+        await expect(modal.locator('video')).toHaveCount(0);
+        await modal.getByRole('button', { name: 'Фото-гид', exact: true }).click();
         await expect(page).toHaveURL(/#photo-guide$/);
         await expect(page.getByRole('link', { name: 'Figma' })).toHaveAttribute('href', /figma\.com/);
         await page.getByRole('button', { name: 'Закрыть' }).click();
@@ -96,11 +100,11 @@ test('deep links, case details, gallery controls, skills, and tools', async ({ p
     await dialog.getByRole('button', { name: 'Следующий слайд' }).click();
     await expect(slider).toHaveAttribute('aria-valuenow', '2');
     await slider.press('End');
-    await expect(slider).toHaveAttribute('aria-valuenow', '8');
+    await expect(slider).toHaveAttribute('aria-valuenow', '6');
     await expect(dialog.getByRole('button', { name: 'Следующий слайд' })).toBeDisabled();
     const bar = (await slider.boundingBox())!;
     await page.mouse.click(bar.x + bar.width / 2, bar.y + bar.height / 2);
-    await expect(slider).toHaveAttribute('aria-valuenow', /[45]/);
+    await expect(slider).toHaveAttribute('aria-valuenow', /^[34]$/);
     const gallery = page.locator('.pslider');
     await gallery.scrollIntoViewIfNeeded();
     const cover = (await gallery.boundingBox())!;
@@ -128,6 +132,41 @@ test('deep links, case details, gallery controls, skills, and tools', async ({ p
     await page.getByRole('button', { name: 'Опыт работы' }).click();
     await expect(dialog.getByRole('heading', { name: 'Графический дизайнер' })).toBeVisible();
 });
+
+for (const [id, slideCount] of [
+    ['photo-guide', 6],
+    ['boosting', 7],
+    ['mare', 5],
+] as const) {
+    test(id + ' plays its promo and loads every gallery slide', async ({ page }) => {
+        await openPortfolio(page, '#' + id);
+        const dialog = page.getByRole('dialog');
+        const video = dialog.locator('video');
+        await expect(video).toHaveAttribute('poster', '/images/' + id + '-poster.jpg');
+        await expect
+            .poll(() =>
+                video.evaluate((player) => {
+                    const clip = player as HTMLVideoElement;
+                    return !clip.paused && clip.currentTime > 0 && clip.muted && clip.loop && clip.playsInline;
+                }),
+            )
+            .toBe(true);
+
+        await dialog.getByRole('button', { name: 'Подробнее' }).click();
+        const slides = dialog.locator('.pslider img');
+        await expect(slides).toHaveCount(slideCount);
+        await expect
+            .poll(() =>
+                slides.evaluateAll((images) => images.every((image) => (image as HTMLImageElement).naturalWidth > 0)),
+            )
+            .toBe(true);
+
+        const player = await video.elementHandle();
+        await dialog.getByRole('button', { name: 'Закрыть' }).click();
+        await expect(dialog).toHaveCount(0);
+        expect(await player.evaluate((clip) => (clip as HTMLVideoElement).paused)).toBe(true);
+    });
+}
 
 test('about clips play on desktop hover with no eager video downloads', async ({ page }) => {
     await page.setViewportSize(viewports[0]);
