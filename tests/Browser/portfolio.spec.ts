@@ -196,7 +196,9 @@ for (const [id, slideCount] of [
         await openPortfolio(page, '#' + id);
         const dialog = page.getByRole('dialog');
         const video = dialog.locator('video');
-        await expect(video).toHaveAttribute('poster', '/images/' + id + '-poster.jpg');
+        const reelVersion = id === 'boosting' ? '?v=2' : '';
+        await expect(video).toHaveAttribute('src', '/videos/' + id + '.mp4' + reelVersion);
+        await expect(video).toHaveAttribute('poster', '/images/' + id + '-poster.jpg' + reelVersion);
         await expect
             .poll(() =>
                 video.evaluate((player) => {

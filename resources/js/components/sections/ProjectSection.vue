@@ -15,7 +15,7 @@ const slides = computed(() =>
     Array.from({ length: project.value.slideCount }, (_, i) =>
         i === 0 && project.value.coverIsFirstSlide
             ? project.value.cover
-            : '/images/' + props.id + '-slide-' + (i + 1) + '.webp',
+            : '/images/' + props.id + '-slide-' + (i + 1) + '.webp?v=2',
     ),
 );
 const moreButton = useTemplateRef<HTMLButtonElement>('moreButton');

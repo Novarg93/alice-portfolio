@@ -64,7 +64,7 @@ export const projects = {
             label: 'Figma',
         },
         cover: '/images/boosting-cover.webp',
-        reel: { src: '/videos/boosting.mp4', poster: '/images/boosting-poster.jpg' },
+        reel: { src: '/videos/boosting.mp4?v=2', poster: '/images/boosting-poster.jpg?v=2' },
         slideCount: 7,
         coverIsFirstSlide: false,
         details: {
