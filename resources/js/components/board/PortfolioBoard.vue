@@ -18,6 +18,7 @@ const heroElement = computed<HTMLElement | null>(() => hero.value?.$el ?? null);
 const menuButton = useTemplateRef<HTMLButtonElement>('menuButton');
 const menuArea = useTemplateRef<HTMLElement>('menuArea');
 const cursorText = useTemplateRef<HTMLElement>('cursorText');
+const cursorLabel = useTemplateRef<HTMLElement>('cursorLabel');
 const menuOpen = ref(false);
 const spinning = ref(false);
 const cursor = ref({ visible: false, pressed: false, x: 0, y: 0, label: '', width: 96, height: 32 });
@@ -180,10 +181,21 @@ function moveCursor(event: PointerEvent) {
 
 watch(
     () => cursor.value.label,
-    () => {
-        if (!cursorText.value) return;
-        cursor.value.width = cursorText.value.offsetWidth + 28;
-        cursor.value.height = Math.max(32, cursorText.value.offsetHeight + 16);
+    (text) => {
+        const content = cursorText.value;
+        const label = cursorLabel.value;
+        if (!text || !content || !label) return;
+
+        label.style.width = '';
+        const range = document.createRange();
+        range.selectNodeContents(label);
+
+        // Range bounds include the scale from the hover animation.
+        const scale = label.getBoundingClientRect().width / Number.parseFloat(getComputedStyle(label).width);
+        label.style.width = `${Math.ceil(range.getBoundingClientRect().width / scale)}px`;
+
+        cursor.value.width = content.offsetWidth + 28;
+        cursor.value.height = Math.max(32, content.offsetHeight + 16);
     },
     { flush: 'post' },
 );
@@ -304,7 +316,7 @@ onBeforeUnmount(() => {
                 </div>
                 <div class="cur-pill" :style="{ '--pw': cursor.width + 'px', '--ph': cursor.height + 'px' }">
                     <span ref="cursorText"
-                        ><b>{{ cursor.label }}</b
+                        ><b ref="cursorLabel">{{ cursor.label }}</b
                         ><svg
                             viewBox="0 0 24 24"
                             fill="none"
