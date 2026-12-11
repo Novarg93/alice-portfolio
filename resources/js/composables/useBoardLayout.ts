@@ -8,9 +8,8 @@ type Rect = { x: number; y: number; w: number; h: number };
 type Positions = Partial<Record<FolderId, Point>>;
 type BoardItem = { id: FolderId; element: HTMLButtonElement; w: number; h: number };
 
-const storageKey = 'alisa-board-v8-left';
+const storageKey = 'alisa-board-v16-down14';
 const mobileOrder = [
-    'hard-skills',
     'experience',
     'about',
     'tools',
@@ -42,7 +41,7 @@ function readPositions(): Positions {
 }
 
 function pack(items: BoardItem[], width: number, height: number, hero: Rect, positions: Positions) {
-    const blocked: Rect[] = [hero, { x: 0, y: 0, w: 120, h: 66 }];
+    const blocked: Rect[] = [hero, { x: 0, y: 0, w: 220, h: 66 }];
     const placed = new Map<FolderId, Rect>();
     let fits = true;
 
@@ -59,18 +58,15 @@ function pack(items: BoardItem[], width: number, height: number, hero: Rect, pos
             continue;
         }
 
-        const {
-            anchor: [fx, fy],
-            side,
-        } = folders[id];
-        const left = side === 'left';
-        const targetX = fx * (left ? hero.x : width) - w / 2;
+        const [fx, fy] = folders[id].anchor;
+        const left = fx < 0.5;
+        const targetX = fx * width - w / 2;
         const targetY = fy * height - h / 2;
         let nearest: Rect | undefined;
         let distance = Infinity;
 
         for (let y = edge; y <= height - h - edge; y += 12) {
-            for (let x = edge; x <= width - w - edge; x += 12) {
+            for (let x = edge; x <= width - w - edge; x += 2) {
                 if (left !== x + w / 2 < width / 2) continue;
                 const candidateDistance = (x - targetX) ** 2 + (y - targetY) ** 2;
                 if (candidateDistance >= distance) continue;
@@ -95,6 +91,27 @@ function pack(items: BoardItem[], width: number, height: number, hero: Rect, pos
     }
 
     return { placed, fits };
+}
+
+function mirrorLeftFolders(placed: Map<FolderId, Rect>, width: number, hero: Rect, positions: Positions) {
+    const rightMargin = (id: FolderId) => {
+        const rect = placed.get(id)!;
+        return width - rect.x - rect.w;
+    };
+    const outerMargin = Math.min(rightMargin('boosting'), rightMargin('mare'));
+    const targets = [
+        ['about', outerMargin],
+        ['tools', outerMargin],
+        ['experience', rightMargin('photo-guide')],
+    ] as const;
+
+    for (const [id, margin] of targets) {
+        if (positions[id] || margin < edge) continue;
+        const candidate = { ...placed.get(id)!, x: Math.round(margin) };
+        if (overlaps(candidate, hero)) continue;
+        if (Array.from(placed).some(([other, rect]) => other !== id && overlaps(candidate, rect))) continue;
+        placed.set(id, candidate);
+    }
 }
 
 export function useBoardLayout(board: Ref<HTMLElement | null>, hero: Ref<HTMLElement | null>) {
@@ -159,9 +176,11 @@ export function useBoardLayout(board: Ref<HTMLElement | null>, hero: Ref<HTMLEle
                 if (packed.fits || scale <= 0.5) break;
                 scale = Math.max(0.5, scale - 0.06);
             } while (true);
+            mirrorLeftFolders(packed.placed, width, obstacle, positions);
             for (const { id, element } of items()) {
                 const rect = packed.placed.get(id)!;
-                place(element, rect.x, rect.y);
+                const y = positions[id] ? rect.y : Math.min(height - rect.h - edge, rect.y + 14);
+                place(element, rect.x, y);
             }
         }
 

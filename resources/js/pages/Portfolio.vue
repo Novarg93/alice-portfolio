@@ -6,7 +6,6 @@ import PortfolioLayout from '../layouts/PortfolioLayout.vue';
 import AboutSection from '../components/sections/AboutSection.vue';
 import ProjectsSection from '../components/sections/ProjectsSection.vue';
 import ProjectSection from '../components/sections/ProjectSection.vue';
-import SkillsSection from '../components/sections/SkillsSection.vue';
 import ToolsSection from '../components/sections/ToolsSection.vue';
 import ExperienceSection from '../components/sections/ExperienceSection.vue';
 import { isProject } from '../data/projects';
@@ -66,11 +65,6 @@ onBeforeUnmount(() => {
                 <AboutSection v-if="section === 'about'" />
                 <ProjectsSection v-else-if="section === 'projects'" @open="open" />
                 <ProjectSection v-else-if="isProject(section)" :key="section" :id="section" @open="open" />
-                <SkillsSection
-                    v-else-if="section === 'hard-skills' || section === 'soft-skills'"
-                    :section="section"
-                    @open="open"
-                />
                 <ToolsSection v-else-if="section === 'tools'" />
                 <ExperienceSection v-else-if="section === 'experience'" />
             </PortfolioDialog>

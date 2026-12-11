@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { experience } from '../../data/experience';
+import { formatText } from '../../data/typography';
 </script>
 
 <template>
-    <div class="sheet">
+    <div class="sheet experience-sheet">
         <template v-for="(job, index) in experience" :key="job.title">
             <hr v-if="index > 0" class="exp-sep" />
             <div class="stack">
@@ -21,12 +22,12 @@ import { experience } from '../../data/experience';
                     {{ job.company }}
                 </span>
             </div>
-            <p class="txt">{{ job.description }}</p>
+            <p class="txt">{{ formatText(job.description) }}</p>
             <div class="stack">
-                <h3>Задачи и результаты</h3>
+                <h3>{{ formatText('Задачи и результаты') }}</h3>
                 <ul class="pts">
                     <li v-for="point in job.points" :key="point">
-                        <span>{{ point }}</span>
+                        <span>{{ formatText(point) }}</span>
                     </li>
                 </ul>
             </div>

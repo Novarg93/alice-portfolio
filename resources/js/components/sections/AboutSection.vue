@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { biography, education } from '../../data/about';
+import { formatText } from '../../data/typography';
 import MediaTile from './MediaTile.vue';
 import TimelineList from './TimelineList.vue';
 
@@ -14,7 +15,7 @@ const media = [
 <template>
     <div class="sheet">
         <div class="abtx">
-            <p v-for="paragraph in biography" :key="paragraph">{{ paragraph }}</p>
+            <p v-for="paragraph in biography" :key="paragraph">{{ formatText(paragraph) }}</p>
         </div>
         <div class="abph">
             <MediaTile
@@ -26,7 +27,7 @@ const media = [
             />
         </div>
         <div class="abed">
-            <h4>Образование и курсы</h4>
+            <h4>{{ formatText('Образование и курсы') }}</h4>
             <TimelineList class="crs-ed" :items="education" />
         </div>
     </div>

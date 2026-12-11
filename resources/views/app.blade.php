@@ -2,7 +2,7 @@
     $name = 'Алиса Шевцова';
     $role = 'UI/UX-дизайнер';
     $title = $name.' — портфолио UI/UX-дизайнера';
-    $description = 'Портфолио веб-дизайнера Алисы Шевцовой. Дизайн сайтов и веб-сервисов для e-commerce, избранные кейсы, навыки и опыт работы.';
+    $description = 'Портфолио веб-дизайнера Алисы Шевцовой. Интерактивный рабочий стол с кейсами по дизайну сайтов и веб-сервисов, опытом работы и стеком инструментов.';
     $canonicalUrl = rtrim(config('app.url'), '/').'/';
     $previewImage = $canonicalUrl.'images/portfolio-preview-v2.jpg';
     $previewAlt = 'Портрет Алисы Шевцовой и подпись «UI/UX-дизайнер» на тёмном фоне';
@@ -31,9 +31,8 @@
     <meta name="description" content="{{ $description }}">
     <meta name="theme-color" content="#141517">
     <link rel="canonical" href="{{ $canonicalUrl }}">
-    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="64x64">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="64x64">
 
     <meta property="og:type" content="website">
     <meta property="og:locale" content="ru_RU">

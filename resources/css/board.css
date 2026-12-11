@@ -137,7 +137,7 @@
     font-size: 1.1em;
 }
 .obj .art.folder {
-    filter: drop-shadow(0 0 0.9em rgba(0, 119, 255, 0.38)) drop-shadow(0 10px 14px rgba(0, 0, 0, 0.35));
+    filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.35));
 }
 .obj:hover .art.folder,
 .obj.active .art.folder {
@@ -482,8 +482,9 @@
 }
 .cur-pill span {
     display: inline-flex;
+    flex: none;
     align-items: center;
-    gap: 4px;
+    gap: 8px;
     opacity: 0;
     transform: scale(0.6);
     transition:
@@ -496,7 +497,13 @@
     flex: none;
 }
 .cur-pill b {
+    display: block;
+    max-width: 290px;
     font-weight: inherit;
+    line-height: 1.3;
+    text-align: left;
+    text-wrap: balance;
+    white-space: normal;
 }
 .cursor.hover .cur-arrow {
     opacity: 0;
@@ -504,7 +511,7 @@
 }
 .cursor.hover .cur-pill {
     width: var(--pw, 96px);
-    height: 32px;
+    height: var(--ph, 32px);
     opacity: 1;
     transform: translate(-50%, -50%);
 }

@@ -19,6 +19,7 @@ test.describe('server-rendered portfolio', () => {
         await expect(page.getByRole('progressbar')).toBeHidden();
         await expect(page).toHaveTitle('Алиса Шевцова — портфолио UI/UX-дизайнера');
         await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /Портфолио веб-дизайнера/);
+        await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/favicon.png');
         const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
         expect(canonical).toMatch(/^https?:\/\/[^/]+\/$/);
         await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', canonical!);
@@ -82,7 +83,7 @@ for (const viewport of viewports) {
         await page.setViewportSize(viewport);
         await openPortfolio(page);
         await expect(page.getByRole('heading', { name: 'Алиса Шевцова' })).toBeVisible();
-        await expect(page.locator('.obj')).toHaveCount(7);
+        await expect(page.locator('.obj')).toHaveCount(6);
         await expect(page.getByRole('link', { name: 'Связаться' })).toHaveAttribute(
             'href',
             'https://t.me/leviaia',
@@ -95,6 +96,7 @@ for (const viewport of viewports) {
         const burger = page.getByRole('button', { name: 'Меню' });
         await burger.click();
         await expect(burger).toHaveAttribute('aria-expanded', 'true');
+        await expect(page.getByRole('button', { name: 'Навыки' })).toHaveCount(0);
         await page.keyboard.press('Escape');
         await expect(burger).toBeFocused();
         await expect(burger).toHaveAttribute('aria-expanded', 'false');
@@ -105,10 +107,24 @@ for (const viewport of viewports) {
         for (const name of ['Фото-гид', 'Boosting Platform', 'MARÉ Seafood']) {
             await expect(modal.getByRole('button', { name, exact: true })).toBeVisible();
         }
+        const [photo, boosting, mare] = await modal.locator('.project-card').evaluateAll((cards) =>
+            cards.map((card) => {
+                const { top, width } = card.getBoundingClientRect();
+                return { top, width };
+            }),
+        );
+        if (viewport.width > 760) {
+            expect(photo.top).toBe(boosting.top);
+            expect(mare.width).toBeGreaterThan(photo.width * 2);
+        } else {
+            expect(photo.top).toBeLessThan(boosting.top);
+            expect(boosting.top).toBeLessThan(mare.top);
+            expect(mare.width).toBe(photo.width);
+        }
         await expect(modal.locator('video')).toHaveCount(0);
         await modal.getByRole('button', { name: 'Фото-гид', exact: true }).click();
         await expect(page).toHaveURL(/#photo-guide$/);
-        await expect(page.getByRole('link', { name: 'Figma' })).toHaveAttribute('href', /figma\.com/);
+        await expect(page.getByRole('link', { name: 'Figma' })).toHaveAttribute('href', /figma\.com.*node-id=4815-8614/);
         await page.getByRole('button', { name: 'Закрыть' }).click();
         await expect(page.getByRole('dialog')).toHaveCount(0);
         await expect(burger).toBeFocused();
@@ -143,22 +159,23 @@ test('desktop folders drag, persist, reset, and support the keyboard', async ({ 
     await expect(folder).toBeFocused();
 });
 
-test('deep links, case details, gallery controls, skills, and tools', async ({ page }) => {
+test('deep links, case details, gallery controls, experience, and tools', async ({ page }) => {
     await openPortfolio(page, '#photo-guide');
     const dialog = page.getByRole('dialog');
     const more = dialog.getByRole('button', { name: 'Подробнее' });
     await more.click();
     await expect(more).toHaveAttribute('aria-expanded', 'true');
-    await expect(dialog.getByRole('heading', { name: 'Бизнес-задача' })).toBeVisible();
+    await expect(dialog.getByRole('heading', { name: 'Аналитика воронки' })).toBeVisible();
+    await expect(dialog.getByRole('heading', { name: /Увеличила конверсию.*34%/ })).toBeVisible();
     const slider = dialog.getByRole('slider');
     await dialog.getByRole('button', { name: 'Следующий слайд' }).click();
     await expect(slider).toHaveAttribute('aria-valuenow', '2');
     await slider.press('End');
-    await expect(slider).toHaveAttribute('aria-valuenow', '6');
+    await expect(slider).toHaveAttribute('aria-valuenow', '4');
     await expect(dialog.getByRole('button', { name: 'Следующий слайд' })).toBeDisabled();
     const bar = (await slider.boundingBox())!;
     await page.mouse.click(bar.x + bar.width / 2, bar.y + bar.height / 2);
-    await expect(slider).toHaveAttribute('aria-valuenow', /^[34]$/);
+    await expect(slider).toHaveAttribute('aria-valuenow', /^[23]$/);
     const gallery = page.locator('.pslider');
     await gallery.scrollIntoViewIfNeeded();
     const cover = (await gallery.boundingBox())!;
@@ -173,10 +190,6 @@ test('deep links, case details, gallery controls, skills, and tools', async ({ p
     await page.goBack();
     await expect(dialog).toHaveAccessibleName('Фото-гид');
     await page.keyboard.press('Escape');
-    await page.getByRole('button', { name: 'Hard & Soft skills' }).click();
-    await dialog.getByRole('button', { name: 'Soft skills' }).click();
-    await expect(dialog.getByText('Внимание к деталям', { exact: true })).toBeVisible();
-    await page.keyboard.press('Escape');
     await page.getByRole('button', { name: 'Стек' }).click();
     await dialog.getByRole('button', { name: 'Figma, Дизайн и сборка' }).hover();
     await expect(dialog.locator('.tw-core')).toHaveText('Макеты и сайты');
@@ -184,21 +197,21 @@ test('deep links, case details, gallery controls, skills, and tools', async ({ p
     await expect(dialog.locator('.tw-core')).toHaveText('Тексты и структура');
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: 'Опыт работы' }).click();
-    await expect(dialog.getByRole('heading', { name: 'Графический дизайнер' })).toBeVisible();
+    await expect(dialog.getByRole('heading', { name: 'Веб / Графический дизайнер' })).toBeVisible();
 });
 
 for (const [id, slideCount] of [
-    ['photo-guide', 6],
-    ['boosting', 7],
+    ['photo-guide', 4],
+    ['boosting', 2],
     ['mare', 5],
 ] as const) {
     test(id + ' plays its promo and loads every gallery slide', async ({ page }) => {
         await openPortfolio(page, '#' + id);
         const dialog = page.getByRole('dialog');
         const video = dialog.locator('video');
-        const reelVersion = id === 'boosting' ? '?v=2' : '';
-        await expect(video).toHaveAttribute('src', '/videos/' + id + '.mp4' + reelVersion);
-        await expect(video).toHaveAttribute('poster', '/images/' + id + '-poster.jpg' + reelVersion);
+        const posterVersion = id === 'boosting' ? '?v=3' : '';
+        await expect(video).toHaveAttribute('src', '/videos/' + id + '.mp4?v=3');
+        await expect(video).toHaveAttribute('poster', '/images/' + id + '-poster.jpg' + posterVersion);
         await expect
             .poll(() =>
                 video.evaluate((player) => {

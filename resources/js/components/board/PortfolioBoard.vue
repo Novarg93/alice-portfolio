@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, useTemplateRef, watch, ref } from 'vue';
 import { useBoardLayout } from '../../composables/useBoardLayout';
+import { projectCases } from '../../data/projectCases';
 import { isProject } from '../../data/projects';
 import { folders, menuItems, sectionLabel } from '../../data/sections';
 import type { FolderId, Section } from '../../data/sections';
+import { formatText } from '../../data/typography';
 import FolderArt from './FolderArt.vue';
 import PortfolioHero from './PortfolioHero.vue';
 import ResetIcon from './ResetIcon.vue';
@@ -18,15 +20,13 @@ const menuArea = useTemplateRef<HTMLElement>('menuArea');
 const cursorText = useTemplateRef<HTMLElement>('cursorText');
 const menuOpen = ref(false);
 const spinning = ref(false);
-const cursor = ref({ visible: false, pressed: false, x: 0, y: 0, label: '', width: 96 });
+const cursor = ref({ visible: false, pressed: false, x: 0, y: 0, label: '', width: 96, height: 32 });
 const folderIds = Object.keys(folders) as FolderId[];
 const { narrow, place, remember, reset } = useBoardLayout(board, heroElement);
 const zIndex = ref<Partial<Record<FolderId, number>>>({});
 const dragging = ref<FolderId | null>(null);
 const tilt = ref(0);
-const navSection = computed(() =>
-    isProject(props.section) ? 'projects' : props.section === 'soft-skills' ? 'hard-skills' : props.section,
-);
+const navSection = computed(() => (isProject(props.section) ? 'projects' : props.section));
 let depth = 10;
 let spinTimer = 0;
 let drag: {
@@ -169,19 +169,21 @@ function moveCursor(event: PointerEvent) {
     const rect = board.value.getBoundingClientRect();
     const element = event.target instanceof Element ? event.target.closest<HTMLElement>('.obj') : null;
     const id = element?.dataset.id as FolderId | undefined;
-    const label = id && id !== dragging.value ? (element?.dataset.tip ?? folders[id].name) : '';
+    const label = id && id !== dragging.value ? (isProject(id) ? projectCases[id].headline : folders[id].name) : '';
     Object.assign(cursor.value, {
         visible: true,
         x: event.clientX - rect.left,
         y: event.clientY - rect.top,
-        label,
+        label: formatText(label),
     });
 }
 
 watch(
     () => cursor.value.label,
     () => {
-        if (cursorText.value) cursor.value.width = cursorText.value.scrollWidth + 28;
+        if (!cursorText.value) return;
+        cursor.value.width = cursorText.value.offsetWidth + 28;
+        cursor.value.height = Math.max(32, cursorText.value.offsetHeight + 16);
     },
     { flush: 'post' },
 );
@@ -262,7 +264,6 @@ onBeforeUnmount(() => {
                 class="obj"
                 :class="{ active: section === id, dragging: dragging === id }"
                 :data-id="id"
-                :data-tip="'tip' in folders[id] ? folders[id].tip : undefined"
                 :style="{
                     '--r': folders[id].rotation + 'deg',
                     '--tilt': (dragging === id ? tilt : 0) + 'deg',
@@ -301,7 +302,7 @@ onBeforeUnmount(() => {
                         />
                     </svg>
                 </div>
-                <div class="cur-pill" :style="{ '--pw': cursor.width + 'px' }">
+                <div class="cur-pill" :style="{ '--pw': cursor.width + 'px', '--ph': cursor.height + 'px' }">
                     <span ref="cursorText"
                         ><b>{{ cursor.label }}</b
                         ><svg

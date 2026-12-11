@@ -1,23 +1,20 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, useTemplateRef } from 'vue';
+import { projectCases } from '../../data/projectCases';
 import { projectIds, projects } from '../../data/projects';
 import type { ProjectId } from '../../data/projects';
+import { formatText } from '../../data/typography';
+import CaseText from './CaseText.vue';
 import ProjectCover from './ProjectCover.vue';
 import ProjectGallery from './ProjectGallery.vue';
 
 const props = defineProps<{ id: ProjectId }>();
 const emit = defineEmits<{ open: [project: ProjectId] }>();
 const project = computed(() => projects[props.id]);
+const caseStudy = computed(() => projectCases[props.id]);
 const index = computed(() => projectIds.indexOf(props.id));
 const prev = computed(() => projectIds[(index.value + projectIds.length - 1) % projectIds.length]);
 const next = computed(() => projectIds[(index.value + 1) % projectIds.length]);
-const slides = computed(() =>
-    Array.from({ length: project.value.slideCount }, (_, i) =>
-        i === 0 && project.value.coverIsFirstSlide
-            ? project.value.cover
-            : '/images/' + props.id + '-slide-' + (i + 1) + '.webp?v=2',
-    ),
-);
 const moreButton = useTemplateRef<HTMLButtonElement>('moreButton');
 const expanded = ref(false);
 const galleryLoaded = ref(false);
@@ -67,19 +64,12 @@ onBeforeUnmount(() => window.clearTimeout(pendingScroll));
                 <span>{{ project.link.label }}</span>
             </a>
             <span class="pyear"
-                ><span class="pyl">Год запуска –</span> <b>{{ project.year }}</b></span
+                ><span class="pyl">Год запуска:</span> <b>{{ project.year }}</b></span
             >
         </div>
-        <p class="txt">{{ project.description }}</p>
-        <div class="stack">
-            <h3>Ключевые решения</h3>
-            <ul class="pts">
-                <li v-for="[label, point] in project.points" :key="label">
-                    <span
-                        ><b>{{ label }}</b> {{ point }}</span
-                    >
-                </li>
-            </ul>
+        <div class="case-intro">
+            <h3>{{ formatText(caseStudy.headline) }}</h3>
+            <p class="txt">{{ formatText(caseStudy.introduction) }}</p>
         </div>
         <button
             ref="moreButton"
@@ -108,28 +98,31 @@ onBeforeUnmount(() => window.clearTimeout(pendingScroll));
         >
             <div>
                 <div class="case">
-                    <div>
-                        <h4>Бизнес-задача</h4>
-                        <p class="txt">{{ project.details.business }}</p>
+                    <div v-for="(section, position) in caseStudy.sections" :key="section.title">
+                        <h4>{{ formatText(section.title) }}</h4>
+                        <ProjectGallery
+                            v-if="galleryLoaded && position === caseStudy.sections.length - 1"
+                            :slides="project.slides"
+                            :title="project.label"
+                        />
+                        <div class="case-blocks">
+                            <template v-for="(block, index) in section.blocks" :key="index">
+                                <p v-if="'paragraph' in block" class="txt"><CaseText :text="block.paragraph" /></p>
+                                <p v-else-if="'hypothesis' in block" class="case-hypothesis">
+                                    {{ formatText(block.hypothesis) }}
+                                </p>
+                                <ol v-else-if="'steps' in block" class="crs cs-steps">
+                                    <li v-for="step in block.steps" :key="step">
+                                        <i aria-hidden="true"></i>
+                                        <div><CaseText :text="step" /></div>
+                                    </li>
+                                </ol>
+                                <ul v-else class="case-quotes">
+                                    <li v-for="quote in block.quotes" :key="quote">«{{ formatText(quote) }}»</li>
+                                </ul>
+                            </template>
+                        </div>
                     </div>
-                    <div>
-                        <h4>Контекст</h4>
-                        <p class="txt">{{ project.details.context }}</p>
-                    </div>
-                    <div>
-                        <h4>Гипотеза</h4>
-                        <p class="txt">{{ project.details.hypothesis }}</p>
-                    </div>
-                    <div>
-                        <h4>Решение</h4>
-                        <ol class="crs cs-steps">
-                            <li v-for="step in project.details.solution" :key="step">
-                                <i aria-hidden="true"></i>
-                                <div>{{ step }}</div>
-                            </li>
-                        </ol>
-                    </div>
-                    <ProjectGallery v-if="galleryLoaded" :slides="slides" :title="project.label" />
                 </div>
             </div>
         </div>

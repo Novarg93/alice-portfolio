@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import AboutFolderArt from './AboutFolderArt.vue';
 import ExperienceFolderArt from './ExperienceFolderArt.vue';
-import SkillsFolderArt from './SkillsFolderArt.vue';
 import { computed } from 'vue';
 import { folders } from '../../data/sections';
 import type { FolderId } from '../../data/sections';
@@ -34,7 +33,6 @@ const toolIcons = ['fi', 'fr', 'ps', 'mj', 'gpt', 'cl', 'no', 'gm'];
             <img class="fc-shot" :src="'/images/' + id + '-folder.webp'" alt="" />
         </span>
         <AboutFolderArt v-else-if="id === 'about'" />
-        <SkillsFolderArt v-else-if="id === 'hard-skills'" />
         <ExperienceFolderArt v-else-if="id === 'experience'" />
         <span v-else class="f-card">
             <span class="fc-tools">

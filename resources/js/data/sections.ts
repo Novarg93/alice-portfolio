@@ -1,35 +1,28 @@
 import { isProject, projects } from './projects';
 import type { ProjectId } from './projects';
 
-export type Section = ProjectId | 'about' | 'projects' | 'hard-skills' | 'soft-skills' | 'tools' | 'experience';
-export type FolderId = Exclude<Section, 'projects' | 'soft-skills'>;
+export type Section = ProjectId | 'about' | 'projects' | 'tools' | 'experience';
+export type FolderId = Exclude<Section, 'projects'>;
 
 export const menuItems = [
     ['about', 'Обо мне'],
     ['projects', 'Проекты'],
-    ['hard-skills', 'Навыки'],
     ['tools', 'Стек'],
     ['experience', 'Опыт'],
 ] as const;
 
 export const folders = {
-    about: { name: 'Обо мне', rotation: -1.6, anchor: [0.233, 0.64], side: 'left' },
-    'photo-guide': { name: 'Проект 1', tip: '«Фото-гид»', rotation: -2.8, anchor: [0.76, 0.44], side: 'right' },
-    boosting: { name: 'Проект 2', tip: '«Boosting WoW»', rotation: 3.2, anchor: [0.91, 0.14], side: 'right' },
-    mare: { name: 'Проект 3', tip: '«MARÉ Seafood»', rotation: 2.0, anchor: [0.9, 0.8], side: 'right' },
-    'hard-skills': { name: 'Skills', rotation: -0.8, anchor: [0.3, 0.215], side: 'left' },
-    experience: { name: 'Опыт', rotation: 2.4, anchor: [0.806, 0.425], side: 'left' },
-    tools: { name: 'Стек', rotation: 1.2, anchor: [0.855, 0.847], side: 'left' },
-} satisfies Record<
-    FolderId,
-    { name: string; tip?: string; rotation: number; anchor: [number, number]; side: 'left' | 'right' }
->;
+    about: { name: 'Обо мне', rotation: -1.6, anchor: [0.117, 0.203] },
+    'photo-guide': { name: 'Проект 1', rotation: -2.8, anchor: [0.767, 0.489] },
+    boosting: { name: 'Проект 2', rotation: 3.2, anchor: [0.898, 0.185] },
+    mare: { name: 'Проект 3', rotation: 2.0, anchor: [0.898, 0.789] },
+    experience: { name: 'Опыт', rotation: 2.4, anchor: [0.278, 0.496] },
+    tools: { name: 'Стек', rotation: 1.2, anchor: [0.131, 0.783] },
+} satisfies Record<FolderId, { name: string; rotation: number; anchor: [number, number] }>;
 
 const sectionLabels = {
     about: 'Обо мне',
     projects: 'Проекты',
-    'hard-skills': 'Hard & Soft skills',
-    'soft-skills': 'Soft skills',
     tools: 'Стек',
     experience: 'Опыт работы',
 };

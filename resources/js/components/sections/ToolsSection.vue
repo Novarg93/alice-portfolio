@@ -15,7 +15,7 @@ let observer: ResizeObserver;
 const wheel = computed(() => {
     const radius = compact.value ? 168 : 280;
     const outer = radius + 34;
-    const width = 2 * (radius + (compact.value ? 34 : 150));
+    const width = 2 * (radius + (compact.value ? 34 : 104));
     const height = 2 * outer + (compact.value ? 0 : 56);
     const core = compact.value ? 120 : 184;
     const cx = width / 2;
